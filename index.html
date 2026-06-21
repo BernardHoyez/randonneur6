@@ -286,6 +286,93 @@ html, body { height: 100%; overflow: hidden; font-family: 'Outfit', sans-serif; 
   color: var(--snow); font-family: inherit; font-size: .9rem; font-weight: 600;
 }
 
+/* ── Panneau Aide IA ──────────────────────────────────────────── */
+#aide-ia-overlay {
+  position: fixed; inset: 0; z-index: 12000;
+  background: rgba(0,0,0,.65);
+  display: none; align-items: flex-end; justify-content: center;
+}
+#aide-ia-overlay.open { display: flex; }
+#aide-ia-box {
+  width: 100%; max-width: 640px;
+  background: var(--panel-bg);
+  border-radius: 20px 20px 0 0;
+  border-top: 1px solid rgba(255,255,255,.1);
+  padding: 22px 18px;
+  padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  max-height: 90vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 14px;
+}
+#aide-ia-box h3 { font-size: .82rem; letter-spacing: .1em; color: var(--stone); text-transform: uppercase; }
+.aia-section { display: flex; flex-direction: column; gap: 6px; }
+.aia-label { font-size: .7rem; font-weight: 700; letter-spacing: .1em; color: var(--stone); text-transform: uppercase; }
+.aia-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.aia-btn {
+  flex: 1; min-width: 70px; padding: 8px 10px;
+  border-radius: 8px; border: 1.5px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.04); color: var(--stone);
+  font-size: .8rem; font-weight: 600; cursor: pointer;
+  transition: all .15s; text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.aia-btn:hover { border-color: var(--fern); color: var(--cream); }
+.aia-btn.active {
+  border-color: var(--sage); color: var(--snow);
+  background: rgba(74,124,53,.2);
+  box-shadow: 0 0 10px rgba(122,173,90,.25);
+}
+#aia-btn-generate {
+  padding: 12px; border-radius: 10px; border: none;
+  background: linear-gradient(135deg, var(--moss), var(--fern));
+  color: var(--snow); font-family: inherit; font-size: .9rem; font-weight: 700;
+  cursor: pointer; transition: all .15s;
+}
+#aia-btn-generate:hover { filter: brightness(1.1); }
+#aia-btn-generate:disabled { opacity: .4; cursor: not-allowed; }
+#aia-prompt-wrap { display: none; flex-direction: column; gap: 8px; }
+#aia-prompt-wrap.visible { display: flex; }
+#aia-prompt-box {
+  background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.1);
+  border-radius: 10px; padding: 12px 14px;
+  font-size: .82rem; color: var(--mist); line-height: 1.6;
+  white-space: pre-wrap; word-break: break-word;
+  max-height: 160px; overflow-y: auto; font-family: inherit;
+}
+.aia-actions { display: flex; gap: 8px; }
+#aia-btn-copy {
+  flex: 1; padding: 10px; border-radius: 8px;
+  border: 1px solid var(--fern); background: rgba(74,124,53,.15);
+  color: var(--sage); font-family: inherit; font-size: .85rem; font-weight: 600;
+  cursor: pointer; transition: all .15s;
+}
+#aia-btn-copy:hover { background: rgba(74,124,53,.3); }
+#aia-paste-hint {
+  font-size: .75rem; color: var(--stone); line-height: 1.5;
+  background: rgba(255,255,255,.03); border-radius: 8px; padding: 10px 12px;
+  border: 1px solid rgba(255,255,255,.07);
+}
+#aia-response-wrap { display: none; flex-direction: column; gap: 8px; }
+#aia-response-wrap.visible { display: flex; }
+#aia-response-input {
+  width: 100%; padding: 10px 12px; border-radius: 8px;
+  border: 1px solid rgba(255,255,255,.1); background: rgba(0,0,0,.25);
+  color: var(--cream); font-family: inherit; font-size: .85rem;
+  line-height: 1.55; resize: vertical; min-height: 90px;
+}
+#aia-response-input:focus { outline: none; border-color: var(--sage); }
+#aia-btn-apply {
+  padding: 11px; border-radius: 8px; border: none;
+  background: var(--fern); color: var(--snow);
+  font-family: inherit; font-size: .88rem; font-weight: 700; cursor: pointer;
+}
+#aia-btn-apply:hover { filter: brightness(1.1); }
+#aia-btn-close {
+  padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.1);
+  background: transparent; color: var(--stone);
+  font-family: inherit; font-size: .85rem; cursor: pointer;
+}
+#aia-btn-close:hover { color: var(--cream); }
+
 </style>
 </head>
 <body>
@@ -418,6 +505,78 @@ html, body { height: 100%; overflow: hidden; font-family: 'Outfit', sans-serif; 
     </div>
   </div>
 
+  <!-- PANNEAU AIDE IA -->
+  <div id="aide-ia-overlay" onclick="handleAideIaOverlayClick(event)">
+    <div id="aide-ia-box">
+      <h3>🤖 Aide IA — Générateur de prompt</h3>
+      <p style="font-size:.75rem;color:var(--stone);line-height:1.5;" id="aia-wp-context"></p>
+
+      <!-- IA -->
+      <div class="aia-section">
+        <div class="aia-label">Intelligence artificielle</div>
+        <div class="aia-btns">
+          <button class="aia-btn" data-aia-ia="Claude"   onclick="aiaSelect(this,'ia')">🟠 Claude</button>
+          <button class="aia-btn" data-aia-ia="Gemini"   onclick="aiaSelect(this,'ia')">🔵 Gemini</button>
+          <button class="aia-btn" data-aia-ia="ChatGPT"  onclick="aiaSelect(this,'ia')">🟣 ChatGPT</button>
+        </div>
+      </div>
+
+      <!-- Longueur -->
+      <div class="aia-section">
+        <div class="aia-label">Longueur du commentaire</div>
+        <div class="aia-btns">
+          <button class="aia-btn" data-aia-len="300" onclick="aiaSelect(this,'len')">300 car.</button>
+          <button class="aia-btn" data-aia-len="480" onclick="aiaSelect(this,'len')">480 car.</button>
+          <button class="aia-btn" data-aia-len="550" onclick="aiaSelect(this,'len')">550 car.</button>
+        </div>
+      </div>
+
+      <!-- Niveau -->
+      <div class="aia-section">
+        <div class="aia-label">Niveau d'expertise</div>
+        <div class="aia-btns">
+          <button class="aia-btn" data-aia-niv="grand public"  onclick="aiaSelect(this,'niv')">👥 Grand public</button>
+          <button class="aia-btn" data-aia-niv="averti"        onclick="aiaSelect(this,'niv')">🎓 Averti</button>
+        </div>
+      </div>
+
+      <!-- Style -->
+      <div class="aia-section">
+        <div class="aia-label">Style de réponse</div>
+        <div class="aia-btns">
+          <button class="aia-btn" data-aia-sty="académique"   onclick="aiaSelect(this,'sty')">📚 Académique</button>
+          <button class="aia-btn" data-aia-sty="original"     onclick="aiaSelect(this,'sty')">✨ Original</button>
+          <button class="aia-btn" data-aia-sty="anecdotique"  onclick="aiaSelect(this,'sty')">📖 Anecdotique</button>
+        </div>
+      </div>
+
+      <!-- Générer le prompt -->
+      <button id="aia-btn-generate" onclick="aiaGenerate()" disabled>✦ Générer le prompt</button>
+
+      <!-- Prompt généré -->
+      <div id="aia-prompt-wrap">
+        <div class="aia-label">Prompt à copier-coller dans votre IA</div>
+        <div id="aia-prompt-box"></div>
+        <div class="aia-actions">
+          <button id="aia-btn-copy" onclick="aiaCopyPrompt()">📋 Copier le prompt</button>
+        </div>
+        <div id="aia-paste-hint">
+          💡 Copiez ce prompt, collez-le dans <strong id="aia-hint-ia">votre IA</strong>,
+          puis collez la réponse ci-dessous.
+        </div>
+      </div>
+
+      <!-- Réponse à coller -->
+      <div id="aia-response-wrap">
+        <div class="aia-label">Réponse de l'IA (modifiable)</div>
+        <textarea id="aia-response-input" placeholder="Collez ici la réponse de l'IA…" maxlength="600"></textarea>
+        <button id="aia-btn-apply" onclick="aiaApply()">✓ Appliquer comme commentaire</button>
+      </div>
+
+      <button id="aia-btn-close" onclick="closeAideIa()">Fermer</button>
+    </div>
+  </div>
+
   <!-- VOLET DÉPLOIEMENT -->
   <div id="deploy-panel" class="panel" style="flex-direction:column;overflow-y:auto;background:var(--panel-bg);">
     <div id="deploy-content">
@@ -482,7 +641,7 @@ html, body { height: 100%; overflow: hidden; font-family: 'Outfit', sans-serif; 
     </div>
     <div class="form-group">
       <label class="form-label">Commentaire</label>
-      <textarea class="form-input" id="wp-add-comment" rows="2" maxlength="500" placeholder="Description…"></textarea>
+      <textarea class="form-input" id="wp-add-comment" rows="2" maxlength="600" placeholder="Description…"></textarea>
     </div>
     <div class="wp-add-row">
       <button class="btn-cancel" onclick="closeAddWpModal()">Annuler</button>
@@ -777,9 +936,12 @@ function renderList() {
           <div class="char-count" id="nc-${wp.id}">${wp.name.length}/40</div>
         </div>
         <div class="form-group">
-          <label class="form-label">Commentaire (500 car. max)</label>
-          <textarea class="form-input" id="cmt-${wp.id}" rows="3" maxlength="500" oninput="updateComment(${wp.id},this.value)">${esc(wp.comment)}</textarea>
-          <div class="char-count" id="cc-${wp.id}">${wp.comment.length}/500</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <label class="form-label" style="margin-bottom:0;">Commentaire (600 car. max)</label>
+            <button onclick="openAideIa(${wp.id})" style="padding:4px 10px;border-radius:6px;border:1px solid rgba(122,173,90,.4);background:rgba(74,124,53,.12);color:var(--sage);font-size:.72rem;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;">🤖 Aide IA</button>
+          </div>
+          <textarea class="form-input" id="cmt-${wp.id}" rows="3" maxlength="600" oninput="updateComment(${wp.id},this.value)">${esc(wp.comment)}</textarea>
+          <div class="char-count" id="cc-${wp.id}">${wp.comment.length}/600</div>
         </div>
         <div class="wp-meta">🌐 <span>${wp.lat.toFixed(6)}, ${wp.lon.toFixed(6)}</span><br>⛰️ <span>${Math.round(wp.alt)} m</span></div>
         <button class="btn-delete" onclick="deleteWp(${wp.id})">🗑 Supprimer ce waypoint</button>
@@ -815,8 +977,8 @@ function updateName(id, val) {
 function updateComment(id, val) {
   const wp = state.waypoints.find(w=>w.id===id);
   if (!wp) return;
-  wp.comment = val.slice(0,500);
-  document.getElementById('cc-'+id).textContent = wp.comment.length+'/500';
+  wp.comment = val.slice(0,600);
+  document.getElementById('cc-'+id).textContent = wp.comment.length+'/600';
 }
 
 async function loadThumb(wp) {
@@ -1581,6 +1743,128 @@ function startWpDrag(wp, startLatLng) {
   map.on('mouseup',   onEnd);
   map.on('touchmove', onMove);
   map.on('touchend',  onEnd);
+}
+
+// ═══════════════════════════════════════════════════
+//  AIDE IA — Générateur de prompt
+// ═══════════════════════════════════════════════════
+
+const _aiaState = { ia: null, len: null, niv: null, sty: null, wpId: null };
+
+function openAideIa(wpId) {
+  _aiaState.wpId = wpId;
+  const wp = state.waypoints.find(w => w.id === wpId);
+  const ctx = document.getElementById('aia-wp-context');
+  ctx.textContent = wp ? `Waypoint : « ${wp.name} »${wp.comment ? ' — commentaire existant : ' + wp.comment.slice(0,60) + (wp.comment.length > 60 ? '…' : '') : ''}` : '';
+  // Réinitialiser le panneau
+  document.querySelectorAll('.aia-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('aia-prompt-wrap').classList.remove('visible');
+  document.getElementById('aia-response-wrap').classList.remove('visible');
+  document.getElementById('aia-response-input').value = '';
+  document.getElementById('aia-prompt-box').textContent = '';
+  _aiaState.ia = _aiaState.len = _aiaState.niv = _aiaState.sty = null;
+  updateAiaGenerateBtn();
+  document.getElementById('aide-ia-overlay').classList.add('open');
+}
+
+function closeAideIa() {
+  document.getElementById('aide-ia-overlay').classList.remove('open');
+}
+
+function handleAideIaOverlayClick(e) {
+  if (e.target === document.getElementById('aide-ia-overlay')) closeAideIa();
+}
+
+function aiaSelect(btn, group) {
+  // Désactiver tous les boutons du groupe
+  const attr = { ia: 'data-aia-ia', len: 'data-aia-len', niv: 'data-aia-niv', sty: 'data-aia-sty' };
+  document.querySelectorAll(`[${attr[group]}]`).forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  _aiaState[group] = btn.dataset['aia' + group.charAt(0).toUpperCase() + group.slice(1)]
+    || btn.dataset[`aia${group}`];
+  // Récupérer la valeur depuis le bon attribut data
+  if (group === 'ia')  _aiaState.ia  = btn.dataset.aiaIa;
+  if (group === 'len') _aiaState.len = btn.dataset.aiaLen;
+  if (group === 'niv') _aiaState.niv = btn.dataset.aiaNiv;
+  if (group === 'sty') _aiaState.sty = btn.dataset.aiaSty;
+  updateAiaGenerateBtn();
+  // Masquer le prompt précédent si on change les options
+  document.getElementById('aia-prompt-wrap').classList.remove('visible');
+  document.getElementById('aia-response-wrap').classList.remove('visible');
+}
+
+function updateAiaGenerateBtn() {
+  const ready = _aiaState.ia && _aiaState.len && _aiaState.niv && _aiaState.sty;
+  document.getElementById('aia-btn-generate').disabled = !ready;
+}
+
+function aiaGenerate() {
+  const wp = state.waypoints.find(w => w.id === _aiaState.wpId);
+  if (!wp) return;
+
+  const styleMap = {
+    'académique':  'un style académique rigoureux, avec un vocabulaire précis et une structure argumentée',
+    'original':    'un style créatif et original, avec des formulations inventives et une approche inattendue',
+    'anecdotique': 'un style narratif et anecdotique, illustré par une histoire ou un exemple concret',
+  };
+  const niveauMap = {
+    'grand public': 'accessible à un large public, sans jargon technique',
+    'averti':       'destiné à un public averti, avec un vocabulaire spécialisé si pertinent',
+  };
+
+  const contextLine = wp.comment
+    ? `Ce waypoint s'intitule "${wp.name}". Un commentaire existant (à améliorer ou remplacer) est : "${wp.comment}".`
+    : `Ce waypoint s'intitule "${wp.name}".`;
+
+  const prompt =
+`Tu es un expert en rédaction de commentaires de randonnée.
+
+Rédige un commentaire en français pour un waypoint photographique de randonnée.
+
+Contexte : ${contextLine}
+
+Contraintes :
+- Longueur : environ ${_aiaState.len} caractères (±10 %)
+- Niveau : ${niveauMap[_aiaState.niv]}
+- Style : ${styleMap[_aiaState.sty]}
+- Le commentaire doit être fluide, sans titre ni introduction explicite
+- Réponds UNIQUEMENT avec le commentaire, sans explication ni meta-commentaire`;
+
+  document.getElementById('aia-prompt-box').textContent = prompt;
+  document.getElementById('aia-hint-ia').textContent = _aiaState.ia;
+  document.getElementById('aia-prompt-wrap').classList.add('visible');
+  document.getElementById('aia-response-wrap').classList.add('visible');
+}
+
+async function aiaCopyPrompt() {
+  const text = document.getElementById('aia-prompt-box').textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    const btn = document.getElementById('aia-btn-copy');
+    const orig = btn.textContent;
+    btn.textContent = '✅ Copié !';
+    setTimeout(() => { btn.textContent = orig; }, 2000);
+    toast('Prompt copié — collez-le dans ' + _aiaState.ia, 'success');
+  } catch {
+    toast('Échec de la copie', 'error');
+  }
+}
+
+function aiaApply() {
+  const response = document.getElementById('aia-response-input').value.trim();
+  if (!response) { toast('Collez d\'abord la réponse de l\'IA', 'error'); return; }
+  const limited = response.slice(0, 600);
+  const wp = state.waypoints.find(w => w.id === _aiaState.wpId);
+  if (!wp) return;
+  wp.comment = limited;
+  // Mettre à jour le textarea et le compteur dans la fiche
+  const ta = document.getElementById('cmt-' + _aiaState.wpId);
+  const cc = document.getElementById('cc-'  + _aiaState.wpId);
+  if (ta) ta.value = limited;
+  if (cc) cc.textContent = limited.length + '/600';
+  saveSession();
+  closeAideIa();
+  toast('Commentaire appliqué ✓', 'success');
 }
 
 function updateVisiteButtons(){

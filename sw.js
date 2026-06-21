@@ -1,4 +1,4 @@
-const VERSION = 'randonneur6-v1';
+const VERSION = 'randonneur6-v2';
 const SCOPE   = '/randonneur6/';
 
 self.addEventListener('install', () => self.skipWaiting());
